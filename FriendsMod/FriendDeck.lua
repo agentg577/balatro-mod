@@ -7,6 +7,16 @@
 --- text from the game (or the terminal/Lovely window) and send it over.
 
 ----------------------------------------------------------------------
+-- OPTIONAL FEATURES  (must be enabled or some effects silently no-op)
+-- retrigger_joker: required by Group Leader and Night Out.
+----------------------------------------------------------------------
+SMODS.current_mod.optional_features = function()
+    return {
+        retrigger_joker = true,
+    }
+end
+
+----------------------------------------------------------------------
 -- ATLASES  (your art goes here; see the sprite spec I gave you)
 ----------------------------------------------------------------------
 
@@ -155,8 +165,10 @@ SMODS.Joker({
     calculate = function(self, card, context)
         -- Fires once per discard action.
         if context.pre_discard and not context.blueprint then
-            ease_dollars(card.ability.extra.dollars)
-            card_eval_status_text(card, 'dollars', card.ability.extra.dollars)
+            return {
+                dollars = card.ability.extra.dollars,
+                card = card,
+            }
         end
     end,
     -- Free packs is a shop-generation effect, handled in the hook at the bottom.
@@ -690,20 +702,19 @@ if orig_get_reps then
     end
 end
 
--- (2) Roger: free booster packs. Zero out booster costs while Roger is owned.
-local orig_generate = create_shop_card_ui
-if orig_generate then
-    function create_shop_card_ui(card, type, area)
-        local ui = orig_generate(card, type, area)
-        if card and card.ability and card.ability.set == 'Booster' then
-            for _, j in ipairs(G.jokers and G.jokers.cards or {}) do
-                if j.config.center.key == 'j_friend_roger' then
-                    card.cost = 0
-                    if card.ability then card.ability.set_cost = 0 end
-                end
+-- (2) Roger: free booster packs.
+-- Override Card:set_cost so any Booster costs 0 while Roger is owned.
+local ref_set_cost = Card.set_cost
+function Card:set_cost()
+    ref_set_cost(self)
+    if self.ability and self.ability.set == 'Booster' and G.jokers and G.jokers.cards then
+        for _, j in ipairs(G.jokers.cards) do
+            if j.config and j.config.center and j.config.center.key == 'j_friend_roger' then
+                self.cost = 0
+                self.extra_cost = 0
+                break
             end
         end
-        return ui
     end
 end
 
