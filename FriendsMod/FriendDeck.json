@@ -1,0 +1,15 @@
+{
+    "id": "FriendDeck",
+    "name": "Friend Deck",
+    "author": ["You"],
+    "description": "A friend-group joker set: a custom deck, the Skateboard tarot, and a crew of themed Jokers.",
+    "prefix": "friend",
+    "main_file": "FriendDeck.lua",
+    "priority": 0,
+    "badge_colour": "5CB0AE",
+    "display_name": "Friend Deck",
+    "version": "0.2.0",
+    "dependencies": [
+        "Steamodded (>=1.0.0~BETA)"
+    ]
+}
